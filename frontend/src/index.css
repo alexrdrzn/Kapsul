@@ -1,0 +1,56 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";
+
+/*
+ * Tema de Kapsul. Modo oscuro por defecto (taller).
+ * Regla: el color NUNCA es la única pista (deuteranopia). Siempre va con
+ * forma, letra, ícono o texto.
+ */
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, monospace;
+
+  --color-bg: #0f1417;
+  --color-surface: #182026;
+  --color-surface-2: #212b33;
+  --color-border: #2d3943;
+  --color-text: #e6edf3;
+  --color-muted: #8b98a5;
+
+  --color-primary: #2fa36b;
+  --color-primary-hover: #38b97a;
+  --color-copper: #d4873a;
+
+  /* Estados (siempre acompañados de ícono con forma propia) */
+  --color-ok: #56b4e9;
+  --color-warn: #e69f00;
+  --color-danger: #d55e00;
+
+  /* Montaje */
+  --color-smd: #56b4e9;
+  --color-tht: #e69f00;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-bg text-text font-sans antialiased;
+}
+
+/* Rayas diagonales para THT: se distinguen sin depender del color. */
+.pattern-stripes {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, currentColor 22%, transparent) 0 3px,
+    transparent 3px 7px
+  );
+}
+
+:focus-visible {
+  @apply outline-2 outline-offset-2 outline-copper;
+}

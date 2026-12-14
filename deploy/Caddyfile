@@ -1,0 +1,13 @@
+# HTTPS es obligatorio: sin él, el navegador no permite usar la cámara para escanear.
+#
+# Por defecto Caddy usa su propia autoridad certificadora interna ("tls internal").
+# Tendrás que instalar su certificado raíz en tus dispositivos una vez (ver README).
+# Si usas Tailscale, puedes usar un certificado real de *.ts.net (ver README).
+{$KAPSUL_HOST:kapsul.lan} {
+	tls internal
+	encode zstd gzip
+	request_body {
+		max_size 200MB
+	}
+	reverse_proxy app:8000
+}
