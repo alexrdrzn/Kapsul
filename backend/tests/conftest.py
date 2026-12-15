@@ -4,7 +4,9 @@ Variable KAPSUL_TEST_DATABASE_URL para usar otra base.
 """
 
 import os
+import tempfile
 
+os.environ["KAPSUL_STORAGE_DIR"] = tempfile.mkdtemp(prefix="kapsul-test-files-")
 os.environ["KAPSUL_DATABASE_URL"] = os.environ.get(
     "KAPSUL_TEST_DATABASE_URL", "postgresql+psycopg://postgres@localhost:5432/kapsul_test"
 )
@@ -59,3 +61,41 @@ def admin_client(client: TestClient) -> TestClient:
 def role_id(client: TestClient, name: str) -> int:
     roles = client.get("/api/roles").json()
     return next(r["id"] for r in roles if r["name"] == name)
+
+
+def category_id(client: TestClient, name: str) -> int:
+    return next(c["id"] for c in client.get("/api/categories").json() if c["name"] == name)
+
+
+def package_id(client: TestClient, name: str) -> int:
+    return next(p["id"] for p in client.get("/api/packages").json() if p["name"] == name)
+
+
+def supplier_id(client: TestClient, name: str) -> int:
+    return next(s["id"] for s in client.get("/api/suppliers").json() if s["name"] == name)
+
+
+def make_part(client: TestClient, **overrides) -> dict:
+    body = {
+        "name": "Resistencia 10k",
+        "category_id": category_id(client, "Resistencias"),
+        "package_id": package_id(client, "0805"),
+        "params": {"resistance": "10k", "tolerance": "1%"},
+    } | overrides
+    r = client.post("/api/parts", json=body)
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def make_location(client: TestClient, name: str = "Caja", **overrides) -> dict:
+    r = client.post("/api/locations", json={"name": name} | overrides)
+    assert r.status_code == 201, r.text
+    return r.json()
+
+
+def intake(client: TestClient, part_id: int, quantity, **overrides) -> dict:
+    r = client.post(
+        "/api/stock/intake", json={"part_id": part_id, "quantity": str(quantity)} | overrides
+    )
+    assert r.status_code == 201, r.text
+    return r.json()

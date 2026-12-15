@@ -17,6 +17,9 @@ class Settings(BaseSettings):
     session_cookie_name: str = "kapsul_session"
     # En producción (detrás de Caddy con HTTPS) debe ser True.
     cookie_secure: bool = False
+    # URL pública para los QR de las etiquetas (p. ej. https://kapsul.lan).
+    # Vacío = se toma de la petición.
+    public_url: str = ""
     # Orígenes permitidos para CORS (solo desarrollo del frontend con Vite).
     cors_origins: list[str] = []
 

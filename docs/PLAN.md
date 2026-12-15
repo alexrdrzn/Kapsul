@@ -190,7 +190,7 @@ JetBrains Mono para MPN, valores y códigos. Contraste AA mínimo.
 | Uso | Medio | Tamaño |
 |---|---|---|
 | Pestaña Gridfinity / cajón pequeño | Cinta 12 mm (DK‑22214) | 12 × 36 mm, QR ~10 mm |
-| Bolsa / lote, frente de cajón | Cinta 29 mm (DK‑22210) | 29 × 50–60 mm |
+| Bolsa / lote, frente de cajón | Cinta 29 mm (DK‑22210) | 29 × 60 mm |
 | Cajas grandes | Cinta 62 mm (DK‑22205) | 62 × 80–100 mm |
 | Sin impresora | A4 adhesiva | 3 × 8 de 70 × 37 mm (Avery L7160) o tiras con marcas de corte |
 

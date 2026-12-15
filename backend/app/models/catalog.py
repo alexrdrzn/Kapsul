@@ -61,7 +61,8 @@ class Family(Base, TimestampMixin):
 
 class Category(Base, TimestampMixin):
     __tablename__ = "categories"
-    __table_args__ = (UniqueConstraint("parent_id", "name"),)
+    # NULLS NOT DISTINCT: tampoco se repiten nombres entre categorías raíz.
+    __table_args__ = (UniqueConstraint("parent_id", "name", postgresql_nulls_not_distinct=True),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     parent_id: Mapped[int | None] = mapped_column(

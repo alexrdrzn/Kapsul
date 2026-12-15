@@ -1,6 +1,7 @@
 """Inventario: ubicaciones, lotes (cada compra) y movimientos (libro de stock)."""
 
 import enum
+import uuid
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -15,7 +16,7 @@ from sqlalchemy import (
     Text,
     func,
 )
-from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.models.base import Base, TimestampMixin
@@ -126,6 +127,9 @@ class Movement(Base):
     to_location_id: Mapped[int | None] = mapped_column(
         ForeignKey("locations.id", ondelete="SET NULL")
     )
+    # Movimientos hechos en una sola operación (p. ej. un consumo FIFO que toca varios
+    # lotes) comparten batch_id; se deshacen juntos.
+    batch_id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), index=True)
     # Movimiento que este deshace (si aplica).
     reverses_id: Mapped[int | None] = mapped_column(
         ForeignKey("movements.id", ondelete="RESTRICT"), unique=True
