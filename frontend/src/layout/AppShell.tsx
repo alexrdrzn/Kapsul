@@ -1,11 +1,12 @@
 import clsx from "clsx";
-import { Boxes, FolderKanban, Home, LogOut, MapPin, ScanLine, Settings, Users } from "lucide-react";
+import { Boxes, FolderKanban, Home, LogOut, MapPin, PackagePlus, ScanLine, Settings, Users } from "lucide-react";
 import { NavLink, Outlet } from "react-router";
 import { useAuth } from "../auth/AuthProvider";
 
 const NAV = [
   { to: "/", label: "Inicio", icon: Home, end: true },
   { to: "/inventario", label: "Inventario", icon: Boxes },
+  { to: "/ingreso", label: "Ingreso", icon: PackagePlus },
   { to: "/ubicaciones", label: "Ubicaciones", icon: MapPin },
   { to: "/proyectos", label: "Proyectos", icon: FolderKanban },
 ];
@@ -86,8 +87,8 @@ export function AppShell() {
             <ScanLine size={28} />
           </span>
         </NavLink>
-        <MobileLink to="/proyectos" label="Proyectos">
-          <FolderKanban size={22} />
+        <MobileLink to="/ubicaciones" label="Ubicaciones">
+          <MapPin size={22} />
         </MobileLink>
         <MobileLink to="/ajustes" label="Más">
           <Settings size={22} />

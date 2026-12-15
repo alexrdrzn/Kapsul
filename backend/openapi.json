@@ -2715,8 +2715,7 @@
             "title": "Id"
           },
           "kind": {
-            "type": "string",
-            "title": "Kind"
+            "$ref": "#/components/schemas/AttachmentKind"
           },
           "filename": {
             "type": "string",
@@ -3670,8 +3669,7 @@
             "title": "Supplier Name"
           },
           "source": {
-            "type": "string",
-            "title": "Source"
+            "$ref": "#/components/schemas/LotSource"
           },
           "purchase_date": {
             "anyOf": [
@@ -3946,8 +3944,7 @@
             "title": "Supplier Name"
           },
           "source": {
-            "type": "string",
-            "title": "Source"
+            "$ref": "#/components/schemas/LotSource"
           },
           "purchase_date": {
             "anyOf": [

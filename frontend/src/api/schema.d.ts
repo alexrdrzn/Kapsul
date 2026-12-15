@@ -830,8 +830,7 @@ export interface components {
         AttachmentOut: {
             /** Id */
             id: number;
-            /** Kind */
-            kind: string;
+            kind: components["schemas"]["AttachmentKind"];
             /** Filename */
             filename: string;
             /** Content Type */
@@ -1199,8 +1198,7 @@ export interface components {
             supplier_id: number | null;
             /** Supplier Name */
             supplier_name: string | null;
-            /** Source */
-            source: string;
+            source: components["schemas"]["LotSource"];
             /** Purchase Date */
             purchase_date: string | null;
             /** Initial Quantity */
@@ -1286,8 +1284,7 @@ export interface components {
             supplier_id: number | null;
             /** Supplier Name */
             supplier_name: string | null;
-            /** Source */
-            source: string;
+            source: components["schemas"]["LotSource"];
             /** Purchase Date */
             purchase_date: string | null;
             /** Initial Quantity */

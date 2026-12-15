@@ -7,8 +7,29 @@ ubicaciones con código QR, consumo y devolución de piezas, usuarios con roles.
 Diseñado para ser **accesible con deuteranopia**: el color nunca es la única
 pista; siempre hay letra, forma, ícono o textura.
 
-> Estado: **fase 0** (base del proyecto). Ver [docs/PLAN.md](docs/PLAN.md) para el
+> Estado: **fase 1** (MVP usable). Ver [docs/PLAN.md](docs/PLAN.md) para el
 > diseño completo y la hoja de ruta.
+
+## Qué hace hoy
+
+- **Catálogo:** piezas con parámetros por categoría (escribe `10k`, `4k7`, `100n`,
+  `2,2u`), encapsulado SMD/THT, MPN, fabricante, fotos (también desde la cámara del
+  celular), datasheets y archivos, y aviso de posibles duplicados mientras escribes.
+- **Lotes:** cada compra es un lote con fecha, proveedor, precio, ubicación y
+  caducidad opcional. Consumir toma primero lo más viejo (FIFO).
+- **Movimientos:** ingreso, consumo, devolución, ajuste de conteo, traslado y baja.
+  Todo queda en el historial y cualquier operación se puede **deshacer**.
+- **Ubicaciones:** árbol libre (taller › caja › cajón) y generador de cuadrícula
+  (p. ej. 8 × 8 para el ORG‑64, códigos `ORG-A1`…) con mapa visual.
+- **Etiquetas QR** en PDF para Brother QL (12, 29 y 62 mm) o A4 adhesiva.
+- **Escáner:** lee los QR de Kapsul con la cámara (o escribe el código a mano).
+
+## Primeros pasos
+
+1. Crea la cuenta de administrador (la primera vez que abres Kapsul).
+2. **Ubicaciones → Nueva ubicación** para tu organizador y luego **Cuadrícula**.
+3. **Ingreso**: busca la pieza (o créala) y registra la compra.
+4. **Etiquetas**: imprime las de lotes y cajones; pégalas y escanéalas con el celular.
 
 ## Stack
 

@@ -3,7 +3,7 @@ from decimal import Decimal
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from app.models import Lifecycle, Mounting, Unit
+from app.models import AttachmentKind, Lifecycle, LotSource, Mounting, Unit
 
 HEX_COLOR = r"^#[0-9A-Fa-f]{6}$"
 
@@ -193,7 +193,7 @@ class PartList(BaseModel):
 
 class AttachmentOut(BaseModel):
     id: int
-    kind: str
+    kind: AttachmentKind
     filename: str
     content_type: str
     size: int
@@ -212,7 +212,7 @@ class LotBrief(BaseModel):
     location_path: str | None
     supplier_id: int | None
     supplier_name: str | None
-    source: str
+    source: LotSource
     purchase_date: date | None
     initial_quantity: Decimal
     quantity: Decimal

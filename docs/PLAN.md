@@ -182,17 +182,22 @@ JetBrains Mono para MPN, valores y códigos. Contraste AA mínimo.
 
 ## 7. Etiquetas y códigos
 
-- QR con URL corta: `https://<host>/l/L-000123` (lote) y `/u/<código>` (ubicación).
-  Cualquier cámara de celular la abre.
+- QR con URL corta: `https://<host>/l/L-000123` (lote), `/u/<código>` (ubicación)
+  y `/p/P-000123` (pieza). Cualquier cámara de celular la abre. La URL se codifica en
+  **mayúsculas** para que el QR use el modo alfanumérico (menos denso, más legible en
+  12 mm); dominio y rutas no distinguen mayúsculas. El host sale de
+  `KAPSUL_PUBLIC_URL` (en Docker: `https://$KAPSUL_HOST`).
+- Las etiquetas llevan la letra de la familia (prefijo KiCad), código, valor y
+  ubicación: se leen en blanco y negro, sin depender del color. Fuente DejaVu (Ω, µ).
 - Impresora recomendada: **Brother QL‑820NWB** (red; el servidor imprime).
 - Plantillas:
 
-| Uso | Medio | Tamaño |
+| Uso | Medio | Plantilla |
 |---|---|---|
-| Pestaña Gridfinity / cajón pequeño | Cinta 12 mm (DK‑22214) | 12 × 36 mm, QR ~10 mm |
-| Bolsa / lote, frente de cajón | Cinta 29 mm (DK‑22210) | 29 × 60 mm |
-| Cajas grandes | Cinta 62 mm (DK‑22205) | 62 × 80–100 mm |
-| Sin impresora | A4 adhesiva | 3 × 8 de 70 × 37 mm (Avery L7160) o tiras con marcas de corte |
+| Pestaña Gridfinity / cajón pequeño | Cinta 12 mm (DK‑22214) | `ql-12x36` (12 × 36 mm, QR ~10 mm) |
+| Bolsa / lote, frente de cajón | Cinta 29 mm (DK‑22210) | `ql-29x60` (29 × 60 mm) |
+| Cajas grandes | Cinta 62 mm (DK‑22205) | `ql-62x100` (62 × 100 mm) |
+| Sin impresora | A4 adhesiva | `a4-3x8` (70 × 37 mm), `a4-l7160` (Avery L7160), `a4-cut-29x60` y `a4-cut-12x36` (con marcas de corte) |
 
 - Códigos de proveedores: Data Matrix ECIA (Mouser, DigiKey) y QR de LCSC.
   AliExpress y Tayda: ingreso manual rápido (clonar pieza, pegar enlace, foto).
@@ -230,8 +235,8 @@ JetBrains Mono para MPN, valores y códigos. Contraste AA mínimo.
 
 | Fase | Alcance |
 |---|---|
-| **0. Base** | Repo, Docker Compose, FastAPI + Postgres + Alembic, modelo de datos, auth y roles, semillas, CI, esqueleto del frontend |
-| **1. MVP** | CRUD de catálogo/ubicaciones/lotes, movimientos, búsqueda, fotos y datasheets, duplicados, caducidad, etiquetas QR, escaneo |
+| **0. Base** ✅ | Repo, Docker Compose, FastAPI + Postgres + Alembic, modelo de datos, auth y roles, semillas, CI, esqueleto del frontend |
+| **1. MVP** ✅ | CRUD de catálogo/ubicaciones/lotes, movimientos, búsqueda, fotos y datasheets, duplicados, caducidad, etiquetas QR, escaneo |
 | **2. KiCad** | SVG de footprint/símbolo, visor 3D, biblioteca HTTP, proyectos y faltantes |
 | **3. Submódulos y operación** | Submódulos, inventario físico, alertas, importar/exportar, mapa visual |
 | **4. Proveedores** | Data Matrix Mouser/DigiKey, QR LCSC, APIs de datos |

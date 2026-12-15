@@ -8,15 +8,26 @@ export class ApiError extends Error {
   constructor(
     public status: number,
     message: string,
+    /** Errores por campo (p. ej. parámetros con valores inválidos). */
+    public fields: Record<string, string> = {},
   ) {
     super(message);
   }
 }
 
-function detailMessage(detail: unknown): string {
-  if (typeof detail === "string") return detail;
-  if (Array.isArray(detail)) return "Revisa los datos del formulario";
-  return "Ocurrió un error inesperado";
+function parseDetail(detail: unknown): { message: string; fields: Record<string, string> } {
+  if (typeof detail === "string") return { message: detail, fields: {} };
+  if (detail && typeof detail === "object" && "message" in detail) {
+    const d = detail as { message: string; fields?: Record<string, string> };
+    return { message: d.message, fields: d.fields ?? {} };
+  }
+  if (Array.isArray(detail)) return { message: "Revisa los datos del formulario", fields: {} };
+  return { message: "Ocurrió un error inesperado", fields: {} };
+}
+
+export function errorMessage(e: unknown): string {
+  if (e instanceof ApiError) return e.message;
+  return "No se pudo conectar con el servidor";
 }
 
 const throwOnError: Middleware = {
@@ -26,7 +37,8 @@ const throwOnError: Middleware = {
         .clone()
         .json()
         .catch(() => ({}));
-      throw new ApiError(response.status, detailMessage(body.detail));
+      const { message, fields } = parseDetail(body.detail);
+      throw new ApiError(response.status, message, fields);
     }
     return response;
   },
