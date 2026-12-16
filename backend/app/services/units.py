@@ -228,3 +228,30 @@ def primary_value(params: dict, template: list[dict]) -> str:
         if p["key"] in params:
             return params[p["key"]]["display"]
     return ""
+
+
+# --- KiCad --------------------------------------------------------------------------
+
+_KICAD_PREFIXES = {-12: "p", -9: "n", -6: "u", -3: "m", 0: "", 3: "k", 6: "M", 9: "G"}
+# Unidad que se omite en el campo Value de KiCad según el prefijo de referencia
+# (convención habitual: "10k", "100n", "4.7u").
+_KICAD_IMPLICIT_UNIT = {"R": "Ω", "C": "F", "L": "H"}
+
+
+def kicad_value(params: dict, template: list[dict], ref_prefix: str) -> str:
+    """Valor para el campo Value de KiCad: ASCII y compacto ("10k", "100n", "16MHz")."""
+    for spec in template:
+        entry = params.get(spec["key"])
+        if not entry:
+            continue
+        value, unit = entry.get("value"), entry.get("unit", "")
+        if not isinstance(value, int | float) or unit in ("", "%", "B"):
+            return str(entry.get("display", "")).replace("µ", "u").replace("Ω", "")
+        if value == 0:
+            exp = 0
+        else:
+            exp = int(math.floor(math.log10(abs(value)) / 3) * 3)
+            exp = max(-12, min(9, exp))
+        suffix = "" if _KICAD_IMPLICIT_UNIT.get(ref_prefix) == unit else unit
+        return f"{_trim(value / 10**exp)}{_KICAD_PREFIXES[exp]}{suffix.replace('Ω', 'Ohm')}"
+    return ""

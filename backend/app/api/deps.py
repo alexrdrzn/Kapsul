@@ -1,15 +1,18 @@
 """Dependencias comunes: base de datos, usuario actual y permisos."""
 
 from collections.abc import Callable
+from datetime import UTC, datetime, timedelta
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
+from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.config import get_settings
 from app.core.db import get_db
 from app.core.permissions import Perm
-from app.models import User, UserSession
+from app.core.security import hash_token
+from app.models import ApiToken, User, UserSession
 from app.services.auth import get_session_by_token
 
 DB = Annotated[Session, Depends(get_db)]
@@ -34,8 +37,37 @@ def get_current_session(request: Request, db: DB) -> UserSession:
 CurrentSession = Annotated[UserSession, Depends(get_current_session)]
 
 
-def get_current_user(session: CurrentSession) -> User:
-    return session.user
+API_TOKEN_PREFIX = "kps_"
+SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
+
+
+def _user_from_api_token(db: Session, token: str, method: str) -> User:
+    api_token = db.scalar(select(ApiToken).where(ApiToken.token_hash == hash_token(token)))
+    if api_token is None or not api_token.user.is_active:
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, "Token de API no válido")
+    if method not in SAFE_METHODS:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, "Los tokens de API solo permiten consultar")
+    now = datetime.now(UTC)
+    if api_token.last_used_at is None or now - api_token.last_used_at > timedelta(minutes=5):
+        api_token.last_used_at = now
+        db.commit()
+    return api_token.user
+
+
+def get_current_user(request: Request, db: DB) -> User:
+    """Usuario de la sesión (cookie o Bearer) o de un token de API.
+
+    KiCad manda los tokens como `Authorization: Token <token>`; también se aceptan
+    como Bearer si empiezan con `kps_`.
+    """
+    auth = request.headers.get("authorization", "")
+    scheme, _, value = auth.partition(" ")
+    value = value.strip()
+    if scheme.lower() == "token" or (
+        scheme.lower() == "bearer" and value.startswith(API_TOKEN_PREFIX)
+    ):
+        return _user_from_api_token(db, value, request.method)
+    return get_current_session(request, db).user
 
 
 CurrentUser = Annotated[User, Depends(get_current_user)]
