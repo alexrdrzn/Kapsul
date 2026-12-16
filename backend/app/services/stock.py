@@ -45,6 +45,7 @@ def _movement(
     from_location_id: int | None = None,
     to_location_id: int | None = None,
     reverses_id: int | None = None,
+    project_id: int | None = None,
 ) -> Movement:
     new_qty = _q(lot.quantity) + _q(delta)
     if new_qty < 0:
@@ -63,6 +64,7 @@ def _movement(
         from_location_id=from_location_id,
         to_location_id=to_location_id,
         reverses_id=reverses_id,
+        project_id=project_id,
     )
     db.add(m)
     return m
@@ -125,17 +127,21 @@ def consume(
     part_id: int | None = None,
     lot_id: int | None = None,
     note: str = "",
+    batch: uuid.UUID | None = None,
+    project_id: int | None = None,
 ) -> list[Movement]:
     """Saca piezas de un lote concreto o, si no se indica, de los lotes de la pieza (FIFO).
 
-    FIFO: primero los que caducan antes, luego los comprados antes.
+    FIFO: primero los que caducan antes, luego los comprados antes. `batch` permite
+    agrupar varias piezas en una sola operación (p. ej. armar placas de un proyecto).
     """
     if quantity <= 0:
         raise StockError("La cantidad debe ser mayor que cero")
-    batch = uuid.uuid4()
+    batch = batch or uuid.uuid4()
+    extra = {"project_id": project_id}
     if lot_id is not None:
         lot = _lock_lot(db, lot_id)
-        return [_movement(db, lot, MovementKind.CONSUME, -quantity, batch, user, note)]
+        return [_movement(db, lot, MovementKind.CONSUME, -quantity, batch, user, note, **extra)]
     if part_id is None:
         raise StockError("Indica la pieza o el lote")
     lots = list(
@@ -158,7 +164,9 @@ def consume(
         if remaining <= 0:
             break
         take = min(_q(lot.quantity), remaining)
-        movements.append(_movement(db, lot, MovementKind.CONSUME, -take, batch, user, note))
+        movements.append(
+            _movement(db, lot, MovementKind.CONSUME, -take, batch, user, note, **extra)
+        )
         remaining -= take
     return movements
 
@@ -272,7 +280,15 @@ def undo(db: Session, user: User | None, *, batch_id: uuid.UUID) -> list[Movemen
             lot.location_id = m.from_location_id
         else:
             rev = _movement(
-                db, lot, m.kind, -_q(m.delta), new_batch, user, "Deshacer", reverses_id=m.id
+                db,
+                lot,
+                m.kind,
+                -_q(m.delta),
+                new_batch,
+                user,
+                "Deshacer",
+                reverses_id=m.id,
+                project_id=m.project_id,
             )
         reversed_.append(rev)
     return reversed_

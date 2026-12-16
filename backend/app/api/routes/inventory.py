@@ -273,9 +273,12 @@ def list_movements(
     _: Viewer,
     part_id: int | None = None,
     lot_id: int | None = None,
+    project_id: int | None = None,
     limit: int = Query(default=50, ge=1, le=500),
 ) -> list[MovementOut]:
     stmt = select(Movement).order_by(Movement.id.desc()).limit(limit)
+    if project_id:
+        stmt = stmt.where(Movement.project_id == project_id)
     if lot_id:
         stmt = stmt.where(Movement.lot_id == lot_id)
     if part_id:
