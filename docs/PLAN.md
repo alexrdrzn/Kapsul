@@ -216,7 +216,9 @@ JetBrains Mono para MPN, valores y códigos. Contraste AA mínimo.
 - **Render propio** ✅ de símbolos y footprints a SVG en Python (no se usa
   `kicad-cli`: añadiría más de 1 GB a la imagen). Símbolos con unidades
   (A, B…), símbolos derivados (`extends`), pads, serigrafía, courtyard y
-  fabricación; las capas se distinguen también por estilo de línea.
+  fabricación; las capas se distinguen también por estilo de línea. En la
+  ficha, el footprint lleva **cotas en mm** (cuerpo, paso entre pads y
+  distancia entre filas) y se muestran juntos símbolo, footprint y modelo 3D.
 - **Visor 3D** ✅: los modelos STEP se descargan uno por uno al pedirlos
   (KiCad 10 solo publica STEP) y se guardan en caché en el volumen de archivos.
   El navegador los convierte con `occt-import-js` (WebAssembly, LGPL-2.1) y los

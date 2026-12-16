@@ -2991,6 +2991,7 @@
           "kicad"
         ],
         "summary": "Footprint Svg",
+        "description": "Dibujo del footprint; con `dims` agrega las cotas (cuerpo y paso entre pads).",
         "operationId": "footprint_svg_api_kicad_footprint_svg_get",
         "parameters": [
           {
@@ -3000,6 +3001,16 @@
             "schema": {
               "type": "string",
               "title": "Id"
+            }
+          },
+          {
+            "name": "dims",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Dims"
             }
           }
         ],
@@ -4579,6 +4590,10 @@
                 "type": "null"
               }
             ]
+          },
+          "dimensions": {
+            "$ref": "#/components/schemas/FootprintDimensions",
+            "default": {}
           }
         },
         "type": "object",
@@ -4592,6 +4607,76 @@
           "height"
         ],
         "title": "FootprintDetail"
+      },
+      "FootprintDimensions": {
+        "properties": {
+          "body": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body"
+          },
+          "courtyard": {
+            "anyOf": [
+              {
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "type": "array",
+                "maxItems": 2,
+                "minItems": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Courtyard"
+          },
+          "pitch": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pitch"
+          },
+          "rows": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rows"
+          }
+        },
+        "type": "object",
+        "title": "FootprintDimensions"
       },
       "FootprintOut": {
         "properties": {

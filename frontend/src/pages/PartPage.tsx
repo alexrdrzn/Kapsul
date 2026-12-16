@@ -7,7 +7,7 @@ import { useCategories, usePart } from "../api/hooks";
 import { useAuth } from "../auth/AuthProvider";
 import { Attachments } from "../components/Attachments";
 import { CategoryTile, MountingBadge, StockStatus } from "../components/badges";
-import { FootprintPreview, SymbolPreview } from "../components/kicad/KicadPreview";
+import { FootprintPreview, ModelPreview, SymbolPreview } from "../components/kicad/KicadPreview";
 import { ExpiryBadge, PartPhoto, partTitle } from "../components/parts";
 import { MovementList } from "../components/stock/MovementList";
 import { StockDialog, type StockAction } from "../components/stock/StockDialog";
@@ -199,10 +199,11 @@ export function PartPage() {
       )}
 
       {tab === "kicad" && (
-        <div className="grid gap-4 md:grid-cols-2">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           <SymbolPreview id={part.symbol} found={part.symbol_found} custom={!!part.symbol_override} />
           <FootprintPreview id={part.footprint} found={part.footprint_found} custom={!!part.footprint_override} />
-          <Card>
+          <ModelPreview id={part.footprint} found={part.footprint_found} />
+          <Card className="md:col-span-2 xl:col-span-3">
             <h3 className="mb-3 font-semibold">Proveedores</h3>
             {part.supplier_links.length === 0 ? (
               <p className="text-sm text-muted">Sin enlaces.</p>

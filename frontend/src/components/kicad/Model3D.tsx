@@ -134,7 +134,7 @@ export default function Model3D({ url, transform }: { url: string; transform?: T
   }, [url, transform]);
 
   return (
-    <div className="relative h-72 w-full overflow-hidden rounded-lg bg-bg md:h-96">
+    <div className="relative h-64 w-full overflow-hidden rounded-lg bg-bg">
       <div ref={mount} className="absolute inset-0 touch-none" />
       {state === "loading" && (
         <p className="absolute inset-0 flex items-center justify-center text-sm text-muted">Cargando modelo 3D…</p>

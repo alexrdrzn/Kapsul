@@ -931,7 +931,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Footprint Svg */
+        /**
+         * Footprint Svg
+         * @description Dibujo del footprint; con `dims` agrega las cotas (cuerpo y paso entre pads).
+         */
         get: operations["footprint_svg_api_kicad_footprint_svg_get"];
         put?: never;
         post?: never;
@@ -1498,6 +1501,25 @@ export interface components {
             /** Model Url */
             model_url?: string | null;
             model_transform?: components["schemas"]["ModelTransform"] | null;
+            /** @default {} */
+            dimensions: components["schemas"]["FootprintDimensions"];
+        };
+        /** FootprintDimensions */
+        FootprintDimensions: {
+            /** Body */
+            body?: [
+                number,
+                number
+            ] | null;
+            /** Courtyard */
+            courtyard?: [
+                number,
+                number
+            ] | null;
+            /** Pitch */
+            pitch?: number | null;
+            /** Rows */
+            rows?: number | null;
         };
         /** FootprintOut */
         FootprintOut: {
@@ -4753,6 +4775,7 @@ export interface operations {
         parameters: {
             query: {
                 id: string;
+                dims?: boolean;
             };
             header?: never;
             path?: never;

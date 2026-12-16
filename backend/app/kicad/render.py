@@ -27,6 +27,8 @@ FP_SILK = "#F2F2F2"
 FP_FAB = "#8C8C8C"
 FP_CRTYD = "#56B4E9"
 FP_PAD_TEXT = "#111111"
+# Cotas: amarillo de Okabe-Ito, con flechas y texto (no dependen del color).
+FP_DIM = "#F0E442"
 
 FONT = "Inter, 'DejaVu Sans', Arial, sans-serif"
 
@@ -343,6 +345,118 @@ _FP_LAYERS = {
 }
 
 
+def _layer_bounds(fp: Node, layer: str) -> Bounds:
+    """Caja que encierra los trazos de una capa (p. ej. el cuerpo en F.Fab)."""
+    b = Bounds()
+    for item in fp.args:
+        if not isinstance(item, Node) or item.get("layer") != layer:
+            continue
+        if item.tag == "fp_circle":
+            cx, cy, _ = item.xy("center")
+            ex, ey, _ = item.xy("end")
+            b.add(cx, cy, math.hypot(ex - cx, ey - cy))
+            continue
+        if item.tag not in ("fp_line", "fp_rect", "fp_arc", "fp_poly", "fp_curve"):
+            continue
+        for tag in ("start", "end", "mid"):
+            if item.first(tag):
+                x, y, _ = item.xy(tag)
+                b.add(x, y)
+        for x, y in _pts(item.first("pts"), flip_y=False):
+            b.add(x, y)
+    return b
+
+
+def _body_bounds(fp: Node) -> Bounds:
+    """Cuerpo del componente: la figura cerrada más grande de F.Fab.
+
+    En F.Fab también se dibujan las patitas (p. ej. resistencias axiales), así que
+    se prefiere el rectángulo/polígono/círculo mayor; si no hay, toda la capa.
+    """
+    best: Bounds | None = None
+    for item in fp.args:
+        if not isinstance(item, Node) or item.get("layer") != "F.Fab":
+            continue
+        b = Bounds()
+        if item.tag == "fp_rect":
+            for tag in ("start", "end"):
+                x, y, _ = item.xy(tag)
+                b.add(x, y)
+        elif item.tag == "fp_poly":
+            for x, y in _pts(item.first("pts"), flip_y=False):
+                b.add(x, y)
+        elif item.tag == "fp_circle":
+            cx, cy, _ = item.xy("center")
+            ex, ey, _ = item.xy("end")
+            b.add(cx, cy, math.hypot(ex - cx, ey - cy))
+        else:
+            continue
+        area = (b.x1 - b.x0) * (b.y1 - b.y0)
+        if not b.empty and (best is None or area > (best.x1 - best.x0) * (best.y1 - best.y0)):
+            best = b
+    return best if best is not None else _layer_bounds(fp, "F.Fab")
+
+
+def _pad_centers(fp: Node) -> list[tuple[str, float, float]]:
+    out = []
+    for pad in fp.children("pad"):
+        if pad.value(1) == "np_thru_hole":
+            continue
+        x, y, _ = pad.xy()
+        out.append((pad.value(0), x, y))
+    return out
+
+
+def _pitch(fp: Node) -> tuple[float, float, float, float] | None:
+    """Pad 1 y el pad más cercano con otro número: (x1, y1, x2, y2)."""
+    pads = _pad_centers(fp)
+    first = next((p for p in pads if p[0] == "1"), None)
+    if first is None:
+        return None
+    others = [p for p in pads if p[0] and p[0] != "1" and (p[1], p[2]) != (first[1], first[2])]
+    if not others:
+        return None
+    near = min(others, key=lambda p: math.hypot(p[1] - first[1], p[2] - first[2]))
+    return (first[1], first[2], near[1], near[2])
+
+
+def _row_span(fp: Node) -> tuple[float, float, bool] | None:
+    """Distancia entre filas de pads (p. ej. 7.62 mm en un DIP), perpendicular al paso.
+
+    Devuelve (desde, hasta, horizontal) entre centros de pads, o None si no aplica.
+    """
+    pads = _pad_centers(fp)
+    pitch = _pitch(fp)
+    if len(pads) <= 2 or not pitch:
+        return None
+    x1, y1, x2, y2 = pitch
+    vertical_pitch = abs(y2 - y1) > abs(x2 - x1)
+    values = [p[1] if vertical_pitch else p[2] for p in pads]
+    lo, hi = min(values), max(values)
+    if hi - lo <= 0:
+        return None
+    return (lo, hi, vertical_pitch)
+
+
+def footprint_dimensions(fp: Node) -> dict:
+    """Medidas en mm: cuerpo (capa F.Fab), patio (F.CrtYd) y paso entre pads."""
+    body = _body_bounds(fp)
+    crt = _layer_bounds(fp, "F.CrtYd")
+    pitch = _pitch(fp)
+    p = None
+    if pitch:
+        dx, dy = abs(pitch[2] - pitch[0]), abs(pitch[3] - pitch[1])
+        p = round(dx if dx >= dy else dy, 3)
+    size = lambda b: None if b.empty else (round(b.x1 - b.x0, 2), round(b.y1 - b.y0, 2))  # noqa: E731
+    rows = _row_span(fp)
+    return {
+        "body": size(body),
+        "courtyard": size(crt),
+        "pitch": p,
+        "rows": round(rows[1] - rows[0], 3) if rows else None,
+    }
+
+
 def footprint_info(fp: Node) -> dict:
     """Datos útiles del footprint: montaje, pads, tamaño del patio y modelo 3D."""
     attr = fp.first("attr")
@@ -350,15 +464,7 @@ def footprint_info(fp: Node) -> dict:
     mounting = "smd" if "smd" in attrs else "tht" if "through_hole" in attrs else ""
     pads = list(fp.children("pad"))
     numbers = {p.value(0) for p in pads if p.value(0)}
-    crt = Bounds()
-    for item in fp.args:
-        if isinstance(item, Node) and item.get("layer") == "F.CrtYd":
-            for tag in ("start", "end", "center", "mid"):
-                if item.first(tag):
-                    x, y, _ = item.xy(tag)
-                    crt.add(x, y)
-            for x, y in _pts(item.first("pts"), flip_y=False):
-                crt.add(x, y)
+    crt = _layer_bounds(fp, "F.CrtYd")
     model = fp.first("model")
     return {
         "mounting": mounting,
@@ -368,7 +474,85 @@ def footprint_info(fp: Node) -> dict:
     }
 
 
-def render_footprint(fp: Node, title: str = "") -> str:
+def _arrow(x: float, y: float, dx: float, dy: float, a: float) -> str:
+    """Punta de flecha en (x, y) apuntando en la dirección (dx, dy)."""
+    n = math.hypot(dx, dy) or 1
+    ux, uy = dx / n, dy / n
+    bx, by = x - ux * a, y - uy * a
+    px, py = -uy * a * 0.35, ux * a * 0.35
+    return _polygon([(x, y), (bx + px, by + py), (bx - px, by - py)], f'fill="{FP_DIM}"')
+
+
+def _dim_label(v: float) -> str:
+    return f"{v:.3f}".rstrip("0").rstrip(".") + " mm"
+
+
+def _dimensions(svg: _Svg, fp: Node) -> None:
+    """Cotas al estilo de un plano: ancho abajo, alto a la derecha y paso arriba."""
+    body = _body_bounds(fp)
+    if body.empty:
+        body = _layer_bounds(fp, "F.CrtYd")
+    if body.empty or svg.bounds.empty:
+        return
+    span = max(svg.bounds.x1 - svg.bounds.x0, svg.bounds.y1 - svg.bounds.y0)
+    fs = min(max(span * 0.05, 0.35), 1.6)
+    gap = fs * 1.6
+    sw = _f(fs * 0.08)
+    line = f'stroke="{FP_DIM}" stroke-width="{sw}"'
+    ext = f'stroke="{FP_DIM}" stroke-width="{sw}" stroke-dasharray="{_f(fs * 0.3)} {_f(fs * 0.2)}"'
+    a = fs * 0.55
+    top, bottom, left, right = svg.bounds.y0, svg.bounds.y1, svg.bounds.x0, svg.bounds.x1
+
+    def hdim(x1: float, x2: float, y: float, ref_y: float, label: str, above: bool) -> None:
+        svg.add(f'<line x1="{_f(x1)}" y1="{_f(ref_y)}" x2="{_f(x1)}" y2="{_f(y)}" {ext}/>')
+        svg.add(f'<line x1="{_f(x2)}" y1="{_f(ref_y)}" x2="{_f(x2)}" y2="{_f(y)}" {ext}/>')
+        svg.add(f'<line x1="{_f(x1)}" y1="{_f(y)}" x2="{_f(x2)}" y2="{_f(y)}" {line}/>')
+        svg.add(_arrow(x1, y, x1 - x2, 0, a) + _arrow(x2, y, x2 - x1, 0, a))
+        ty = y - fs * 0.8 if above else y + fs * 0.8
+        svg.text((x1 + x2) / 2, ty, label, fs, FP_DIM, weight="bold")
+        svg.bounds.add(x1, y)
+        svg.bounds.add(x2, y)
+
+    def vdim(y1: float, y2: float, x: float, ref_x: float, label: str, side: int) -> None:
+        svg.add(f'<line x1="{_f(ref_x)}" y1="{_f(y1)}" x2="{_f(x)}" y2="{_f(y1)}" {ext}/>')
+        svg.add(f'<line x1="{_f(ref_x)}" y1="{_f(y2)}" x2="{_f(x)}" y2="{_f(y2)}" {ext}/>')
+        svg.add(f'<line x1="{_f(x)}" y1="{_f(y1)}" x2="{_f(x)}" y2="{_f(y2)}" {line}/>')
+        svg.add(_arrow(x, y1, 0, y1 - y2, a) + _arrow(x, y2, 0, y2 - y1, a))
+        svg.text(x + side * fs * 0.8, (y1 + y2) / 2, label, fs, FP_DIM, rotate=-90, weight="bold")
+        svg.bounds.add(x, y1)
+        svg.bounds.add(x, y2)
+
+    w, h = body.x1 - body.x0, body.y1 - body.y0
+    if w > 0:
+        hdim(body.x0, body.x1, bottom + gap, body.y1, _dim_label(w), above=False)
+    if h > 0:
+        vdim(body.y0, body.y1, right + gap, body.x1, _dim_label(h), side=1)
+    pitch = _pitch(fp)
+    rows = _row_span(fp)
+    if rows:
+        lo, hi, horizontal = rows
+        if horizontal:
+            hdim(lo, hi, top - gap, top, "filas " + _dim_label(hi - lo), above=True)
+        else:
+            vdim(lo, hi, left - gap, left, "filas " + _dim_label(hi - lo), side=-1)
+        top, left = svg.bounds.y0, svg.bounds.x0
+    if pitch:
+        x1, y1, x2, y2 = pitch
+        if abs(x2 - x1) >= abs(y2 - y1) and abs(x2 - x1) > 0:
+            hdim(
+                min(x1, x2),
+                max(x1, x2),
+                top - gap,
+                min(y1, y2),
+                "paso " + _dim_label(abs(x2 - x1)),
+                above=True,
+            )
+        elif abs(y2 - y1) > 0:
+            lo, hi = min(y1, y2), max(y1, y2)
+            vdim(lo, hi, left - gap, min(x1, x2), "paso " + _dim_label(hi - lo), side=-1)
+
+
+def render_footprint(fp: Node, title: str = "", dims: bool = False) -> str:
     svg = _Svg()
     layered: list[tuple[int, str]] = []
 
@@ -391,6 +575,8 @@ def render_footprint(fp: Node, title: str = "") -> str:
     layered.sort(key=lambda t: t[0])
     for _, el in layered:
         svg.add(el)
+    if dims:
+        _dimensions(svg, fp)
     return svg.finish(title or fp.value(0), margin=0.5)
 
 

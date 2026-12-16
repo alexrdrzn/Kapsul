@@ -10,11 +10,12 @@ from app.api.deps import DB, require
 from app.core.db import SessionLocal
 from app.core.permissions import Perm
 from app.kicad import library
-from app.kicad.render import render_footprint, render_symbol
+from app.kicad.render import footprint_dimensions, render_footprint, render_symbol
 from app.kicad.sexpr import num
 from app.models import KicadFootprint, KicadSymbol, User
 from app.schemas.kicad import (
     FootprintDetail,
+    FootprintDimensions,
     FootprintOut,
     LibraryStatus,
     ModelTransform,
@@ -131,13 +132,15 @@ def get_footprint(db: DB, _: Viewer, id: str) -> FootprintDetail:
         **_footprint_out(row).model_dump(),
         model_url=f"/api/kicad/model?footprint={id}" if rel else None,
         model_transform=_model_transform(fp) if rel else None,
+        dimensions=FootprintDimensions(**footprint_dimensions(fp)),
     )
 
 
 @router.get(
     "/footprint.svg", response_class=Response, responses={200: {"content": {"image/svg+xml": {}}}}
 )
-def footprint_svg(db: DB, _: Viewer, id: str) -> Response:
+def footprint_svg(db: DB, _: Viewer, id: str, dims: bool = False) -> Response:
+    """Dibujo del footprint; con `dims` agrega las cotas (cuerpo y paso entre pads)."""
     try:
         loaded = library.load_footprint(db, id)
     except library.LibraryError as e:
@@ -145,7 +148,9 @@ def footprint_svg(db: DB, _: Viewer, id: str) -> Response:
     if loaded is None:
         raise _not_found("El footprint")
     return Response(
-        render_footprint(loaded[1], title=id), media_type="image/svg+xml", headers=SVG_HEADERS
+        render_footprint(loaded[1], title=id, dims=dims),
+        media_type="image/svg+xml",
+        headers=SVG_HEADERS,
     )
 
 

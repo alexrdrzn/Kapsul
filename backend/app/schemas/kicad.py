@@ -49,9 +49,20 @@ class ModelTransform(BaseModel):
     rotate: tuple[float, float, float] = (0, 0, 0)
 
 
+class FootprintDimensions(BaseModel):
+    # Ancho × alto en mm. Cuerpo = capa F.Fab; patio = F.CrtYd.
+    body: tuple[float, float] | None = None
+    courtyard: tuple[float, float] | None = None
+    # Distancia entre el pad 1 y el pad vecino más cercano.
+    pitch: float | None = None
+    # Distancia entre filas de pads (centro a centro), p. ej. 7.62 en un DIP.
+    rows: float | None = None
+
+
 class FootprintDetail(FootprintOut):
     model_url: str | None = None
     model_transform: ModelTransform | None = None
+    dimensions: FootprintDimensions = FootprintDimensions()
 
 
 class ApiTokenIn(BaseModel):

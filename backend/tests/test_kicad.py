@@ -10,7 +10,7 @@ import pytest
 from app.core.config import get_settings
 from app.core.db import SessionLocal
 from app.kicad import library
-from app.kicad.render import render_footprint, render_symbol
+from app.kicad.render import footprint_dimensions, render_footprint, render_symbol
 from app.kicad.sexpr import SExprError, parse
 from tests.conftest import category_id, make_part, package_id
 
@@ -123,6 +123,23 @@ def test_svg_de_footprint_con_numeros_de_pad(indexed):
         assert f">{n}</text>" in svg
     # Serigrafía y patio se distinguen también por trazo (patio punteado).
     assert "stroke-dasharray" in svg
+
+
+def test_cotas_del_footprint(indexed):
+    with SessionLocal() as db:
+        _, dip = library.load_footprint(db, "Package_DIP:DIP-8_W7.62mm")
+        _, r0805 = library.load_footprint(db, "Resistor_SMD:R_0805_2012Metric")
+    d = footprint_dimensions(dip)
+    # DIP-8: cuerpo 6.35 × 10.16 (capa F.Fab), paso 2.54 entre pad 1 y pad 2.
+    assert d["pitch"] == 2.54
+    assert d["body"] == (6.35, 10.16)
+    assert d["rows"] == 7.62
+    assert footprint_dimensions(r0805)["rows"] is None
+    assert footprint_dimensions(r0805)["pitch"] == 1.825
+    svg = render_footprint(dip, dims=True)
+    assert "paso 2.54 mm" in svg and "filas 7.62 mm" in svg and "#F0E442" in svg
+    # Sin cotas por defecto (miniaturas del selector).
+    assert "paso" not in render_footprint(dip)
 
 
 def test_svg_escapa_texto():
