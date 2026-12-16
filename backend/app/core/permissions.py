@@ -19,6 +19,8 @@ class Perm(StrEnum):
     STOCK_ADJUST = "stock.adjust"  # ajustes y bajas
     # Archivos
     FILE_UPLOAD = "file.upload"
+    # Proyectos de KiCad (importar BOM, vincular piezas)
+    PROJECT_EDIT = "project.edit"
     # Administración
     USER_MANAGE = "user.manage"
     ROLE_MANAGE = "role.manage"
@@ -35,6 +37,7 @@ PERMISSION_LABELS: dict[Perm, str] = {
     Perm.STOCK_TRANSFER: "Trasladar lotes entre ubicaciones",
     Perm.STOCK_ADJUST: "Ajustar stock y dar de baja",
     Perm.FILE_UPLOAD: "Subir fotos, datasheets y modelos",
+    Perm.PROJECT_EDIT: "Crear e importar proyectos de KiCad",
     Perm.USER_MANAGE: "Administrar usuarios",
     Perm.ROLE_MANAGE: "Administrar roles",
     Perm.AUDIT_VIEW: "Ver registro de auditoría",
@@ -58,6 +61,7 @@ DEFAULT_ROLES: dict[str, tuple[str, frozenset[Perm]]] = {
                 Perm.STOCK_TRANSFER,
                 Perm.STOCK_ADJUST,
                 Perm.FILE_UPLOAD,
+                Perm.PROJECT_EDIT,
             }
         ),
     ),

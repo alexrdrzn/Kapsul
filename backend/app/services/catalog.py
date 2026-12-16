@@ -12,6 +12,8 @@ from app.models import (
     Attachment,
     AttachmentKind,
     Category,
+    KicadFootprint,
+    KicadSymbol,
     Lot,
     Manufacturer,
     Package,
@@ -177,14 +179,16 @@ def part_detail(db: Session, p: Part) -> PartDetail:
     last = max(
         priced, key=lambda lot: (lot.purchase_date or lot.created_at.date(), lot.id), default=None
     )
-    prefix = p.category.ref_prefix
+    symbol, footprint = resolved_symbol(p), resolved_footprint(p)
     return PartDetail(
         **summary.model_dump(),
         manufacturer_id=p.manufacturer_id,
         category_id=p.category_id,
         package_id=p.package_id,
-        symbol=p.symbol_override or p.category.default_symbol,
-        footprint=p.footprint_override or (p.package.footprint_for(prefix) if p.package else ""),
+        symbol=symbol,
+        footprint=footprint,
+        symbol_found=kicad_exists(db, KicadSymbol, symbol),
+        footprint_found=kicad_exists(db, KicadFootprint, footprint),
         symbol_override=p.symbol_override,
         footprint_override=p.footprint_override,
         lifecycle=p.lifecycle,
@@ -210,6 +214,27 @@ def part_detail(db: Session, p: Part) -> PartDetail:
         created_at=p.created_at,
         updated_at=p.updated_at,
     )
+
+
+def resolved_symbol(p: Part) -> str:
+    """Símbolo KiCad efectivo: el propio de la pieza o el de su categoría."""
+    return p.symbol_override or p.category.default_symbol
+
+
+def resolved_footprint(p: Part) -> str:
+    """Footprint KiCad efectivo: el propio o el del encapsulado para su prefijo."""
+    if p.footprint_override:
+        return p.footprint_override
+    return p.package.footprint_for(p.category.ref_prefix) if p.package else ""
+
+
+def kicad_exists(db: Session, model: type, full_id: str) -> bool | None:
+    """¿Existe en las bibliotecas indexadas? None si aún no se han sincronizado."""
+    if not full_id:
+        return None
+    if db.scalar(select(model.id).limit(1)) is None:
+        return None
+    return db.scalar(select(model.id).where(model.full_id == full_id)) is not None
 
 
 # --- Búsqueda -----------------------------------------------------------------------

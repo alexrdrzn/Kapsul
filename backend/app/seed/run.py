@@ -3,15 +3,23 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.core.permissions import DEFAULT_ROLES
-from app.models import Category, Family, Mounting, Package, Role, Supplier
+from app.core.permissions import ALL_PERMS, DEFAULT_ROLES
+from app.models import AppSetting, Category, Family, Mounting, Package, Role, Supplier
 from app.seed import data
 
 
 def seed_roles(db: Session) -> None:
-    existing = set(db.scalars(select(Role.name)))
+    """Crea los roles de sistema y les reparte los permisos nuevos de cada versión.
+
+    Un permiso que aparece en una actualización se añade a los roles que lo tienen por
+    defecto; los que ya existían no se tocan, para respetar lo que el usuario editó.
+    """
+    known_setting = db.get(AppSetting, "known_permissions")
+    known = set(known_setting.value) if known_setting else None
+    roles = {r.name: r for r in db.scalars(select(Role))}
     for name, (description, perms) in DEFAULT_ROLES.items():
-        if name not in existing:
+        role = roles.get(name)
+        if role is None:
             db.add(
                 Role(
                     name=name,
@@ -20,6 +28,21 @@ def seed_roles(db: Session) -> None:
                     is_system=True,
                 )
             )
+        elif known is not None:
+            new = {p for p in perms if p not in known} - set(role.permissions)
+            if new:
+                role.permissions = sorted(set(role.permissions) | new)
+    all_perms = sorted(ALL_PERMS)
+    if known_setting is None:
+        # Bases creadas antes de este registro: se asume que conocían todo menos lo
+        # añadido después (proyectos).
+        legacy = set(all_perms) - {"project.edit"} if roles else set(all_perms)
+        db.add(AppSetting(key="known_permissions", value=sorted(legacy)))
+        db.flush()
+        if roles:
+            seed_roles(db)
+    elif set(known_setting.value) != set(all_perms):
+        known_setting.value = all_perms
 
 
 def seed_catalog(db: Session) -> None:

@@ -3,6 +3,7 @@
 python -m app.cli seed                      # datos iniciales (idempotente)
 python -m app.cli create-admin <usuario>    # crea un administrador (pide contraseña)
 python -m app.cli reset-password <usuario>  # restablece una contraseña
+python -m app.cli kicad-sync                # descarga e indexa las bibliotecas de KiCad
 """
 
 import argparse
@@ -30,6 +31,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(prog="kapsul")
     sub = parser.add_subparsers(dest="cmd", required=True)
     sub.add_parser("seed")
+    sub.add_parser("kicad-sync")
     p_admin = sub.add_parser("create-admin")
     p_admin.add_argument("username")
     p_reset = sub.add_parser("reset-password")
@@ -37,7 +39,15 @@ def main() -> None:
     args = parser.parse_args()
 
     with SessionLocal() as db:
-        if args.cmd == "seed":
+        if args.cmd == "kicad-sync":
+            from app.kicad.library import LibraryError, sync
+
+            try:
+                result = sync(db)
+            except LibraryError as e:
+                sys.exit(str(e))
+            print(f"Listo: {result['symbols']} símbolos y {result['footprints']} footprints.")
+        elif args.cmd == "seed":
             run_seed(db)
             print("Datos iniciales listos.")
         elif args.cmd == "create-admin":

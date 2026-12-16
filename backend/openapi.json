@@ -2662,6 +2662,388 @@
           }
         }
       }
+    },
+    "/api/kicad/library": {
+      "get": {
+        "tags": [
+          "kicad"
+        ],
+        "summary": "Library Status",
+        "operationId": "library_status_api_kicad_library_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kicad/library/sync": {
+      "post": {
+        "tags": [
+          "kicad"
+        ],
+        "summary": "Library Sync",
+        "operationId": "library_sync_api_kicad_library_sync_post",
+        "responses": {
+          "202": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LibraryStatus"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kicad/symbols": {
+      "get": {
+        "tags": [
+          "kicad"
+        ],
+        "summary": "Search Symbols",
+        "operationId": "search_symbols_api_kicad_symbols_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SymbolOut"
+                  },
+                  "title": "Response Search Symbols Api Kicad Symbols Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kicad/footprints": {
+      "get": {
+        "tags": [
+          "kicad"
+        ],
+        "summary": "Search Footprints",
+        "operationId": "search_footprints_api_kicad_footprints_get",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "",
+              "title": "Q"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 20,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "filters",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "Filtros del símbolo, p. ej. «R_* *SOT?23*»",
+              "default": "",
+              "title": "Filters"
+            },
+            "description": "Filtros del símbolo, p. ej. «R_* *SOT?23*»"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FootprintOut"
+                  },
+                  "title": "Response Search Footprints Api Kicad Footprints Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kicad/symbol": {
+      "get": {
+        "tags": [
+          "kicad"
+        ],
+        "summary": "Get Symbol",
+        "operationId": "get_symbol_api_kicad_symbol_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SymbolOut"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kicad/symbol.svg": {
+      "get": {
+        "tags": [
+          "kicad"
+        ],
+        "summary": "Symbol Svg",
+        "operationId": "symbol_svg_api_kicad_symbol_svg_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          },
+          {
+            "name": "unit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 64,
+              "minimum": 1,
+              "default": 1,
+              "title": "Unit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/svg+xml": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kicad/footprint": {
+      "get": {
+        "tags": [
+          "kicad"
+        ],
+        "summary": "Get Footprint",
+        "operationId": "get_footprint_api_kicad_footprint_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FootprintDetail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kicad/footprint.svg": {
+      "get": {
+        "tags": [
+          "kicad"
+        ],
+        "summary": "Footprint Svg",
+        "operationId": "footprint_svg_api_kicad_footprint_svg_get",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "image/svg+xml": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/kicad/model": {
+      "get": {
+        "tags": [
+          "kicad"
+        ],
+        "summary": "Footprint Model",
+        "operationId": "footprint_model_api_kicad_model_get",
+        "parameters": [
+          {
+            "name": "footprint",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Footprint"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "model/step": {}
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -3163,6 +3545,151 @@
         ],
         "title": "FamilyOut"
       },
+      "FootprintDetail": {
+        "properties": {
+          "full_id": {
+            "type": "string",
+            "title": "Full Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "tags": {
+            "type": "string",
+            "title": "Tags"
+          },
+          "mounting": {
+            "type": "string",
+            "title": "Mounting"
+          },
+          "pad_count": {
+            "type": "integer",
+            "title": "Pad Count"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "has_model": {
+            "type": "boolean",
+            "title": "Has Model",
+            "default": false
+          },
+          "model_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Model Url"
+          },
+          "model_transform": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ModelTransform"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_id",
+          "description",
+          "tags",
+          "mounting",
+          "pad_count",
+          "width",
+          "height"
+        ],
+        "title": "FootprintDetail"
+      },
+      "FootprintOut": {
+        "properties": {
+          "full_id": {
+            "type": "string",
+            "title": "Full Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "tags": {
+            "type": "string",
+            "title": "Tags"
+          },
+          "mounting": {
+            "type": "string",
+            "title": "Mounting"
+          },
+          "pad_count": {
+            "type": "integer",
+            "title": "Pad Count"
+          },
+          "width": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Width"
+          },
+          "height": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Height"
+          },
+          "has_model": {
+            "type": "boolean",
+            "title": "Has Model",
+            "default": false
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_id",
+          "description",
+          "tags",
+          "mounting",
+          "pad_count",
+          "width",
+          "height"
+        ],
+        "title": "FootprintOut"
+      },
       "FromUrlIn": {
         "properties": {
           "url": {
@@ -3340,6 +3867,69 @@
           "quantity"
         ],
         "title": "IntakeIn"
+      },
+      "LibraryStatus": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "title": "State"
+          },
+          "step": {
+            "type": "string",
+            "title": "Step",
+            "default": ""
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "default": ""
+          },
+          "version": {
+            "type": "string",
+            "title": "Version",
+            "default": ""
+          },
+          "target_version": {
+            "type": "string",
+            "title": "Target Version"
+          },
+          "symbols": {
+            "type": "integer",
+            "title": "Symbols",
+            "default": 0
+          },
+          "footprints": {
+            "type": "integer",
+            "title": "Footprints",
+            "default": 0
+          },
+          "synced_at": {
+            "type": "string",
+            "title": "Synced At",
+            "default": ""
+          },
+          "started_at": {
+            "type": "string",
+            "title": "Started At",
+            "default": ""
+          },
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "local_dir": {
+            "type": "string",
+            "title": "Local Dir",
+            "default": ""
+          }
+        },
+        "type": "object",
+        "required": [
+          "state",
+          "target_version",
+          "source"
+        ],
+        "title": "LibraryStatus"
       },
       "Lifecycle": {
         "type": "string",
@@ -4165,6 +4755,78 @@
         ],
         "title": "MeOut"
       },
+      "ModelTransform": {
+        "properties": {
+          "offset": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Offset",
+            "default": [
+              0,
+              0,
+              0
+            ]
+          },
+          "scale": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Scale",
+            "default": [
+              1,
+              1,
+              1
+            ]
+          },
+          "rotate": {
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "type": "array",
+            "maxItems": 3,
+            "minItems": 3,
+            "title": "Rotate",
+            "default": [
+              0,
+              0,
+              0
+            ]
+          }
+        },
+        "type": "object",
+        "title": "ModelTransform"
+      },
       "Mounting": {
         "type": "string",
         "enum": [
@@ -4620,6 +5282,28 @@
           "footprint": {
             "type": "string",
             "title": "Footprint"
+          },
+          "symbol_found": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Symbol Found"
+          },
+          "footprint_found": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Footprint Found"
           },
           "symbol_override": {
             "type": "string",
@@ -5412,6 +6096,44 @@
           "sort_order"
         ],
         "title": "SupplierOut"
+      },
+      "SymbolOut": {
+        "properties": {
+          "full_id": {
+            "type": "string",
+            "title": "Full Id"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description"
+          },
+          "keywords": {
+            "type": "string",
+            "title": "Keywords"
+          },
+          "fp_filters": {
+            "type": "string",
+            "title": "Fp Filters"
+          },
+          "units": {
+            "type": "integer",
+            "title": "Units"
+          },
+          "pin_count": {
+            "type": "integer",
+            "title": "Pin Count"
+          }
+        },
+        "type": "object",
+        "required": [
+          "full_id",
+          "description",
+          "keywords",
+          "fp_filters",
+          "units",
+          "pin_count"
+        ],
+        "title": "SymbolOut"
       },
       "TemplateOut": {
         "properties": {

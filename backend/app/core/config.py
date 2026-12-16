@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     # URL pública para los QR de las etiquetas (p. ej. https://kapsul.lan).
     # Vacío = se toma de la petición.
     public_url: str = ""
+    # Bibliotecas de KiCad: versión que se descarga de GitLab…
+    kicad_version: str = "10.0.9"
+    kicad_library_url: str = "https://gitlab.com/kicad/libraries"
+    # …o una instalación local con symbols/, footprints/ y 3dmodels/ (p. ej.
+    # /usr/share/kicad). Si se define, no se descarga nada.
+    kicad_library_dir: Path | None = None
     # Orígenes permitidos para CORS (solo desarrollo del frontend con Vite).
     cors_origins: list[str] = []
 

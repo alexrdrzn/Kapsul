@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from app.api.routes import auth, catalog, files, inventory, labels, users
+from app.api.routes import auth, catalog, files, inventory, kicad, labels, users
 from app.core.config import get_settings
 
 app = FastAPI(
@@ -41,6 +41,7 @@ api.include_router(catalog.router)
 api.include_router(files.router)
 api.include_router(inventory.router)
 api.include_router(labels.router)
+api.include_router(kicad.router)
 app.include_router(api)
 
 # En producción el frontend compilado se sirve desde aquí (ver Dockerfile).

@@ -232,6 +232,9 @@ class PartDetail(PartSummary):
     package_id: int | None
     symbol: str  # resuelto: override o el de la categoría
     footprint: str  # resuelto: override o el del encapsulado
+    # ¿Existen en las bibliotecas de KiCad? None = bibliotecas sin sincronizar.
+    symbol_found: bool | None = None
+    footprint_found: bool | None = None
     symbol_override: str
     footprint_override: str
     lifecycle: Lifecycle
