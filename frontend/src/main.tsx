@@ -16,6 +16,8 @@ import { LotPage } from "./pages/LotPage";
 import { PartFormPage } from "./pages/PartFormPage";
 import { PartPage } from "./pages/PartPage";
 import { PlaceholderPage } from "./pages/PlaceholderPage";
+import { ProjectPage } from "./pages/ProjectPage";
+import { ProjectsPage } from "./pages/ProjectsPage";
 import { ResolvePage, ScanPage } from "./pages/ScanPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { UsersPage } from "./pages/UsersPage";
@@ -43,7 +45,8 @@ const router = createBrowserRouter([
       { path: "l/:code", element: <ResolvePage kind="l" /> },
       { path: "u/:code", element: <ResolvePage kind="u" /> },
       { path: "p/:code", element: <ResolvePage kind="p" /> },
-      { path: "proyectos", element: <PlaceholderPage title="Proyectos" text="Importación de proyectos de KiCad en la fase 2." /> },
+      { path: "proyectos", element: <ProjectsPage /> },
+      { path: "proyectos/:id", element: <ProjectPage /> },
       { path: "usuarios", element: <UsersPage /> },
       { path: "ajustes", element: <SettingsPage /> },
       { path: "*", element: <PlaceholderPage title="No encontrado" text="Esta página no existe." /> },

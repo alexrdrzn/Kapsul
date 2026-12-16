@@ -7,7 +7,7 @@ ubicaciones con código QR, consumo y devolución de piezas, usuarios con roles.
 Diseñado para ser **accesible con deuteranopia**: el color nunca es la única
 pista; siempre hay letra, forma, ícono o textura.
 
-> Estado: **fase 1** (MVP usable). Ver [docs/PLAN.md](docs/PLAN.md) para el
+> Estado: **fase 2** (MVP + KiCad). Ver [docs/PLAN.md](docs/PLAN.md) para el
 > diseño completo y la hoja de ruta.
 
 ## Qué hace hoy
@@ -23,6 +23,12 @@ pista; siempre hay letra, forma, ícono o textura.
   (p. ej. 8 × 8 para el ORG‑64, códigos `ORG-A1`…) con mapa visual.
 - **Etiquetas QR** en PDF para Brother QL (12, 29 y 62 mm) o A4 adhesiva.
 - **Escáner:** lee los QR de Kapsul con la cámara (o escribe el código a mano).
+- **KiCad:** vista del símbolo y del footprint de cada pieza, visor 3D del modelo
+  STEP, selector con búsqueda en las bibliotecas oficiales y **biblioteca HTTP**
+  para elegir tus piezas desde el esquemático (ver abajo).
+- **Proyectos:** sube el esquemático (`.kicad_sch`) o un CSV de BOM y ve qué
+  tienes, qué falta y para cuántas placas alcanza; descarga los faltantes en CSV
+  y descuenta todo de un golpe al **armar** (también se puede deshacer).
 
 ## Primeros pasos
 
@@ -30,12 +36,52 @@ pista; siempre hay letra, forma, ícono o textura.
 2. **Ubicaciones → Nueva ubicación** para tu organizador y luego **Cuadrícula**.
 3. **Ingreso**: busca la pieza (o créala) y registra la compra.
 4. **Etiquetas**: imprime las de lotes y cajones; pégalas y escanéalas con el celular.
+5. **Ajustes → KiCad → Sincronizar ahora** para descargar las bibliotecas de
+   KiCad (unos 70 MB, alrededor de un minuto).
+
+## KiCad
+
+### Biblioteca HTTP
+
+Tus piezas aparecen en el selector de símbolos de KiCad 10 con footprint, valor,
+MPN, datasheet y el campo `KAPSUL_ID`. También las que tienen stock 0 (la
+cantidad va en la descripción), así nunca te bloquea mientras diseñas.
+
+1. En Kapsul: **Ajustes → KiCad → Crear token y archivo** y descarga
+   `kapsul.kicad_httplib`. El token es de solo lectura y no se vuelve a mostrar.
+2. Guarda el archivo en una carpeta fija.
+3. En KiCad: **Preferencias → Administrar bibliotecas de símbolos**, agrega una
+   fila con apodo `Kapsul`, la ruta al archivo y formato **HTTP**.
+4. KiCad debe confiar en el certificado de Kapsul. Con la CA interna de Caddy,
+   instala el certificado raíz (ver [Certificado HTTPS](#certificado-https)); en
+   Fedora:
+
+   ```bash
+   sudo trust anchor kapsul-root.crt
+   ```
+
+### Proyectos y coincidencias
+
+Kapsul busca la pieza de cada línea así: campo `KAPSUL_ID` del símbolo (lo pone
+la biblioteca HTTP) → campo `MPN` → valor + footprint para pasivos (`10k`,
+`4k7`, `100nF`…). Lo que no encuentre lo eliges a mano y se recuerda al
+reimportar.
+
+### Bibliotecas sin internet
+
+Si prefieres no descargarlas, monta una copia de las bibliotecas
+(`symbols/` y `footprints/`, y opcionalmente `3dmodels/`) en el contenedor y
+apunta `KAPSUL_KICAD_LIBRARY_DIR` a esa carpeta.
 
 ## Stack
 
 - **Backend:** Python · FastAPI · SQLAlchemy 2 · Alembic · PostgreSQL 16
-- **Frontend:** React · Vite · TypeScript · Tailwind CSS
+- **Frontend:** React · Vite · TypeScript · Tailwind CSS · three.js (visor 3D)
 - **Despliegue:** Docker Compose + Caddy (HTTPS)
+
+Los modelos STEP se convierten en el navegador con
+[occt-import-js](https://github.com/kovacsv/occt-import-js) (OpenCascade,
+LGPL-2.1), que se distribuye sin modificar como archivo WebAssembly aparte.
 
 ## Instalación en Proxmox
 
@@ -108,6 +154,10 @@ docker compose exec app python -m app.cli reset-password <usuario>
 
 ```bash
 docker compose logs -f app
+```
+
+```bash
+docker compose exec app python -m app.cli kicad-sync
 ```
 
 ## Desarrollo

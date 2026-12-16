@@ -54,12 +54,12 @@ type Op = Schemas["OperationOut"];
 /**
  * Ejecuta una operación de stock, refresca los datos y muestra un aviso con «Deshacer».
  */
-export function useStockOperation() {
+export function useStockOperation(describe?: (op: Op) => string) {
   const qc = useQueryClient();
   const toast = useToast();
 
   const refresh = () => {
-    for (const key of ["part", "parts", "lot", "location", "locations", "dashboard", "movements"]) {
+    for (const key of ["part", "parts", "lot", "location", "locations", "dashboard", "movements", "project", "projects"]) {
       qc.invalidateQueries({ queryKey: [key] });
     }
   };
@@ -87,7 +87,7 @@ export function useStockOperation() {
       const amount = m.kind === "transfer" ? "" : ` ${total > 0 ? "+" : "−"}${Math.abs(total).toLocaleString("es-MX")}`;
       toast({
         kind: "ok",
-        message: `${MOVEMENT_LABEL[m.kind]}${amount} · ${m.part_value || m.part_name}`,
+        message: describe ? describe(op) : `${MOVEMENT_LABEL[m.kind]}${amount} · ${m.part_value || m.part_name}`,
         action: { label: "Deshacer", run: () => undo(op.batch_id!) },
       });
     },

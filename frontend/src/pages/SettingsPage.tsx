@@ -7,16 +7,18 @@ import { useAuth } from "../auth/AuthProvider";
 import { CategoryTile, MountingBadge, StockStatus } from "../components/badges";
 import { CategorySelect } from "../components/selects";
 import { useToast } from "../components/Toast";
+import { KicadPicker } from "../components/kicad/KicadPicker";
+import { HttpLibraryCard, LibraryCard } from "../components/kicad/KicadSettings";
 import { Button, Card, ErrorMessage, Field, Input, Modal, PageHeader, Select, Tabs } from "../components/ui";
 
-type Tab = "categories" | "packages" | "families" | "suppliers" | "visual";
+type Tab = "categories" | "packages" | "families" | "suppliers" | "kicad" | "visual";
 type ParamSpec = { key: string; label: string; type: string; unit?: string; options?: string[] };
 
 export function SettingsPage() {
   const [tab, setTab] = useState<Tab>("categories");
   return (
     <>
-      <PageHeader title="Ajustes" subtitle="Catálogo y sistema visual" />
+      <PageHeader title="Ajustes" subtitle="Catálogo, KiCad y sistema visual" />
       <Tabs<Tab>
         value={tab}
         onChange={setTab}
@@ -25,6 +27,7 @@ export function SettingsPage() {
           { key: "packages", label: "Encapsulados" },
           { key: "families", label: "Familias y colores" },
           { key: "suppliers", label: "Proveedores" },
+          { key: "kicad", label: "KiCad" },
           { key: "visual", label: "Vista previa" },
         ]}
       />
@@ -32,6 +35,12 @@ export function SettingsPage() {
       {tab === "packages" && <PackagesTab />}
       {tab === "families" && <FamiliesTab />}
       {tab === "suppliers" && <SuppliersTab />}
+      {tab === "kicad" && (
+        <div className="space-y-4">
+          <LibraryCard />
+          <HttpLibraryCard />
+        </div>
+      )}
       {tab === "visual" && <VisualTab />}
     </>
   );
@@ -180,7 +189,7 @@ function CategoryDialog({ category, onClose }: { category: Schemas["CategoryOut"
             <Input value={form.ref_prefix} maxLength={8} onChange={(e) => setForm({ ...form, ref_prefix: e.target.value.toUpperCase() })} className="font-mono" />
           </Field>
           <Field label="Símbolo KiCad por defecto" hint="Biblioteca:Símbolo, p. ej. Device:R">
-            <Input value={form.default_symbol} onChange={(e) => setForm({ ...form, default_symbol: e.target.value })} className="font-mono" />
+            <KicadPicker kind="symbol" value={form.default_symbol} onChange={(v) => setForm({ ...form, default_symbol: v })} />
           </Field>
           <Field label="Orden">
             <Input type="number" value={form.sort_order} onChange={(e) => setForm({ ...form, sort_order: Number(e.target.value) })} />
@@ -321,14 +330,15 @@ function PackageDialog({ pkg, onClose }: { pkg: Schemas["PackageOut"] | null; on
                 <Input
                   value={k}
                   placeholder="*"
+                  aria-label="Prefijo de referencia (* = cualquiera)"
                   className="font-mono"
                   onChange={(e) => setFootprints(footprints.map((x, j) => (j === i ? [e.target.value.toUpperCase().replace("**", "*"), x[1]] : x)))}
                 />
-                <Input
+                <KicadPicker
+                  kind="footprint"
                   value={v}
                   placeholder="Package_SO:SOIC-8_3.9x4.9mm_P1.27mm"
-                  className="font-mono"
-                  onChange={(e) => setFootprints(footprints.map((x, j) => (j === i ? [x[0], e.target.value] : x)))}
+                  onChange={(val) => setFootprints(footprints.map((x, j) => (j === i ? [x[0], val] : x)))}
                 />
                 <Button type="button" variant="ghost" onClick={() => setFootprints(footprints.filter((_, j) => j !== i))}>
                   <Trash2 size={15} />

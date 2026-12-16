@@ -206,16 +206,42 @@ JetBrains Mono para MPN, valores y códigos. Contraste AA mínimo.
 
 - Se parte de cero: los símbolos son los de KiCad por defecto (`Device:R`, …).
   La **categoría** define el símbolo por defecto y el **encapsulado** el
-  footprint.
-- **Biblioteca HTTP**: expone todo el catálogo (incluido stock 0) con
-  `[N en stock]` en la descripción y el campo `KAPSUL_ID`. Las bibliotecas
-  normales de KiCad siguen disponibles; nunca bloquea el diseño.
-- **Proyectos**: importar BOM / esquemático → disponible, faltante, desconocido.
-  Coincidencia por `KAPSUL_ID` → MPN → valor + footprint (pasivos).
-- **Submódulos**: importados de *design blocks* o de hojas jerárquicas. Muestra
-  cuántos se pueden armar con el stock y permite consumir/devolver completos y
-  resincronizar.
-- Render de footprints/símbolos con `kicad-cli` 10 en el worker.
+  footprint; cada pieza puede sobrescribirlos (selector con búsqueda y vista
+  previa).
+- **Bibliotecas oficiales** ✅: Kapsul descarga de GitLab las bibliotecas de
+  símbolos y footprints de la versión fijada (`KAPSUL_KICAD_VERSION`, hoy
+  10.0.9; ~70 MB) y las indexa en PostgreSQL (búsqueda por trigramas). También
+  puede leerlas de una carpeta local (`KAPSUL_KICAD_LIBRARY_DIR`). Se
+  sincronizan desde **Ajustes → KiCad** o con `python -m app.cli kicad-sync`.
+- **Render propio** ✅ de símbolos y footprints a SVG en Python (no se usa
+  `kicad-cli`: añadiría más de 1 GB a la imagen). Símbolos con unidades
+  (A, B…), símbolos derivados (`extends`), pads, serigrafía, courtyard y
+  fabricación; las capas se distinguen también por estilo de línea.
+- **Visor 3D** ✅: los modelos STEP se descargan uno por uno al pedirlos
+  (KiCad 10 solo publica STEP) y se guardan en caché en el volumen de archivos.
+  El navegador los convierte con `occt-import-js` (WebAssembly, LGPL-2.1) y los
+  muestra con three.js, aplicando el desplazamiento/rotación/escala del
+  footprint. Se carga solo al abrir el visor.
+- **Biblioteca HTTP** ✅ (`/api/kicad/v1/`): expone todas las piezas con
+  símbolo resuelto, incluidas las de stock 0, con `[N pzas en stock]` en la
+  descripción y los campos `KAPSUL_ID`, `MPN`, `Manufacturer`, `Datasheet`.
+  Las categorías de KiCad son las de Kapsul («Pasivos / Resistencias»). Nunca
+  bloquea el diseño: las bibliotecas normales siguen disponibles.
+- **Tokens de API** ✅: personales y **solo lectura** (`Authorization: Token
+  kps_…`); se muestran una vez. Ajustes → KiCad genera el archivo
+  `.kicad_httplib` listo para agregar en KiCad.
+- **Proyectos** ✅: se suben los `.kicad_sch` (hoja principal y subhojas; se
+  recorre la jerarquía y las hojas repetidas cuentan por instancia) o un CSV de
+  BOM (`,` `;` o tabulador; rangos `R1-R4`). Se omiten símbolos de
+  alimentación, `in_bom no` y se marcan los DNP. Coincidencia por `KAPSUL_ID`
+  → MPN → valor + footprint (pasivos, tolerancia ±0,1 %); la elección manual
+  se conserva al reimportar. Estados por línea: completo, falta N, no está en
+  inventario, no montar. Faltantes exportables a CSV para N placas.
+- **Armar placas** ✅: un solo movimiento agrupado (consumo FIFO de todas las
+  líneas, ligado al proyecto) que se puede deshacer completo.
+- **Submódulos** (fase 3): importados de *design blocks* o de hojas
+  jerárquicas. Muestra cuántos se pueden armar con el stock y permite
+  consumir/devolver completos y resincronizar.
 
 ## 9. Funciones
 
@@ -237,7 +263,7 @@ JetBrains Mono para MPN, valores y códigos. Contraste AA mínimo.
 |---|---|
 | **0. Base** ✅ | Repo, Docker Compose, FastAPI + Postgres + Alembic, modelo de datos, auth y roles, semillas, CI, esqueleto del frontend |
 | **1. MVP** ✅ | CRUD de catálogo/ubicaciones/lotes, movimientos, búsqueda, fotos y datasheets, duplicados, caducidad, etiquetas QR, escaneo |
-| **2. KiCad** | SVG de footprint/símbolo, visor 3D, biblioteca HTTP, proyectos y faltantes |
+| **2. KiCad** ✅ | SVG de footprint/símbolo, visor 3D, biblioteca HTTP, proyectos y faltantes |
 | **3. Submódulos y operación** | Submódulos, inventario físico, alertas, importar/exportar, mapa visual |
 | **4. Proveedores** | Data Matrix Mouser/DigiKey, QR LCSC, APIs de datos |
 | **5. Multiplataforma** | PWA, Android (Capacitor), escritorio (Tauri) |

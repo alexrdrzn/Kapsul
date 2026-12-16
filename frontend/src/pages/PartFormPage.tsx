@@ -1,4 +1,4 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertTriangle, ChevronDown, Plus, Trash2 } from "lucide-react";
 import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { Link, useNavigate, useParams, useSearchParams } from "react-router";
@@ -7,6 +7,7 @@ import { useCategories, useFamilies, useManufacturers, usePackages, usePart, use
 import { CategoryTile } from "../components/badges";
 import { partTitle } from "../components/parts";
 import { CategorySelect, PackageSelect } from "../components/selects";
+import { KicadPicker } from "../components/kicad/KicadPicker";
 import { Button, Card, ErrorMessage, Field, Input, PageHeader, Select, Spinner, Textarea } from "../components/ui";
 import { LIFECYCLE_LABEL } from "../lib/format";
 
@@ -94,6 +95,14 @@ function PartForm({ initial, editId, cloned }: { initial: PartIn; editId: number
 
   const set = <K extends keyof PartIn>(key: K, value: PartIn[K]) => setForm((f) => ({ ...f, [key]: value }));
   const category = categories.data?.find((c) => c.id === form.category_id);
+  // Filtros de footprint del símbolo efectivo, para sugerir primero los compatibles.
+  const effectiveSymbol = form.symbol_override || category?.default_symbol || "";
+  const symbolInfo = useQuery({
+    queryKey: ["kicad-symbol", effectiveSymbol],
+    enabled: advanced && !!effectiveSymbol,
+    retry: false,
+    queryFn: async () => (await api.GET("/api/kicad/symbol", { params: { query: { id: effectiveSymbol } } })).data!,
+  });
   const template = (category?.param_template ?? []) as ParamSpec[];
   const families = useFamilies();
   const familyColor = families.data?.find((f) => f.id === category?.family_id)?.color ?? "#888888";
@@ -264,13 +273,18 @@ function PartForm({ initial, editId, cloned }: { initial: PartIn; editId: number
             <>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label="Símbolo KiCad (opcional)" hint={`Por defecto: ${category?.default_symbol || "—"}`}>
-                  <Input value={form.symbol_override ?? ""} onChange={(e) => set("symbol_override", e.target.value)} className="font-mono" placeholder={category?.default_symbol} />
+                  <KicadPicker kind="symbol" value={form.symbol_override ?? ""} onChange={(v) => set("symbol_override", v)} placeholder={category?.default_symbol} />
                 </Field>
                 <Field
                   label="Footprint KiCad (opcional)"
                   hint={`Por defecto: ${(pkg && (pkg.footprints[category?.ref_prefix ?? ""] ?? pkg.footprints["*"])) || "—"}`}
                 >
-                  <Input value={form.footprint_override ?? ""} onChange={(e) => set("footprint_override", e.target.value)} className="font-mono" />
+                  <KicadPicker
+                    kind="footprint"
+                    value={form.footprint_override ?? ""}
+                    onChange={(v) => set("footprint_override", v)}
+                    filters={symbolInfo.data?.fp_filters}
+                  />
                 </Field>
               </div>
               <div className="grid gap-4 sm:grid-cols-4">
